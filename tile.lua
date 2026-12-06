@@ -260,7 +260,7 @@ local function view_next_talk(starts, ends, config, x1, y1, x2, y2)
 
         -- Show abstract only if it fits into the drawing area completely
         local lines = wrap(current_talk.abstract, font_text, abstract_size, a.width - col2)
-        if show_abstract and a.height > (y + #lines*abstract_size + 20) then
+        if show_abstract and a.height > (y + #lines*abstract_size) then
             for idx = 1, #lines do
                 text(font_text, col2, y, lines[idx], abstract_size, rgba(default_color,1))
                 y = y + abstract_size
@@ -269,7 +269,7 @@ local function view_next_talk(starts, ends, config, x1, y1, x2, y2)
         end
 
         -- Show speakers only if all of them do fit into the drawing area
-        if a.height > (y + #current_talk.persons*speaker_size + 20) then
+        if a.height > (y + #current_talk.persons*speaker_size) then
             for idx = 1, #current_talk.persons do
                 text(font_text, col2, y, current_talk.persons[idx], speaker_size, rgba(default_color,.8))
                 y = y + speaker_size
