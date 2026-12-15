@@ -124,6 +124,16 @@ local function wrap(str, font, size, max_w)
     return lines
 end
 
+local function talk_language_name(talk)
+    if talk.language_name ~= nil and talk.language_name ~= json.null then
+        return talk.language_name
+    end
+    if talk.locale ~= nil and talk.locale ~= json.null then
+        return talk.locale
+    end
+    return nil
+end
+
 local function has_value(tab, val)
     local default_return = false
 
@@ -247,8 +257,9 @@ local function view_next_talk(starts, ends, config, x1, y1, x2, y2)
         local y_start = y
 
         local title = current_talk.title
-        if show_language and current_talk.locale ~= json.null then
-            title = title .. " (" .. current_talk.locale .. ")"
+        local language_name = talk_language_name(current_talk)
+        if show_language and language_name then
+            title = title .. " (" .. language_name .. ")"
         end
 
         local lines = wrap(title, font_talk, title_size, a.width - col2)
@@ -362,8 +373,9 @@ local function view_all_talks(starts, ends, config, x1, y1, x2, y2)
 
         if show_this_talk then
             local title = talk.title
-            if show_language and talk.locale ~= json.null then
-                title = title .. " (" .. talk.locale .. ")"
+            local language_name = talk_language_name(talk)
+            if show_language and language_name then
+                title = title .. " (" .. language_name .. ")"
             end
 
             local title_lines = wrap(
