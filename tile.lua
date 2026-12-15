@@ -328,6 +328,10 @@ local function view_all_talks(starts, ends, config, x1, y1, x2, y2)
     if show_speakers == nil then
         show_speakers = true
     end
+    local show_interpretations = config.all_interpretations
+    if show_interpretations == nil then
+        show_interpretations = true
+    end
     local proposal_type_filter = config.proposal_type_filter or ""
     local proposal_types = {}
 
@@ -376,6 +380,20 @@ local function view_all_talks(starts, ends, config, x1, y1, x2, y2)
             local language_name = talk_language_name(talk)
             if show_language and language_name then
                 title = title .. " (" .. language_name .. ")"
+            end
+            if show_interpretations and talk.interpretation_info ~= nil and talk.interpretation_info ~= json.null then
+                local info = talk.interpretation_info
+                if info.languages ~= nil and info.languages ~= json.null and #info.languages > 0 then
+                    local labels = {}
+                    for _, lang in ipairs(info.languages) do
+                        if lang.label ~= nil and lang.label ~= json.null then
+                            labels[#labels+1] = lang.label
+                        end
+                    end
+                    if #labels > 0 then
+                        title = title .. " [" .. table.concat(labels, ", ") .. "]"
+                    end
+                end
             end
 
             local title_lines = wrap(

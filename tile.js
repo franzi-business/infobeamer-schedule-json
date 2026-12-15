@@ -44,6 +44,15 @@ var config = {
         </div>
         <div class='row'>
           <div class='col-xs-12'>
+            <input
+              type="checkbox"
+              v-model="all_interpretations"
+              class='form-check-input'/>
+            Show interpretation languages
+          </div>
+        </div>
+        <div class='row'>
+          <div class='col-xs-12'>
             <h5>Proposal Type Filter</h5>
             <input
               type="text"
@@ -192,6 +201,7 @@ var config = {
     font_size: ChildTile.config_value('font_size', 70, parseInt),
 
     all_speakers: ChildTile.config_value('all_speakers', true),
+    all_interpretations: ChildTile.config_value('all_interpretations', true),
     proposal_type_filter: ChildTile.config_value('proposal_type_filter', ''),
 
     next_abstract: ChildTile.config_value('next_abstract', false),
