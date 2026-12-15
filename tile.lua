@@ -313,7 +313,10 @@ end
 local function view_all_talks(starts, ends, config, x1, y1, x2, y2)
     local title_size = config.font_size or 70
     local default_color = {helper.parse_rgb(config.color or "#ffffff")}
-    local show_speakers = config.all_speakers or true
+    local show_speakers = config.all_speakers
+    if show_speakers == nil then
+        show_speakers = true
+    end
     local proposal_type_filter = config.proposal_type_filter or ""
     local proposal_types = {}
 
@@ -445,7 +448,10 @@ end
 local function view_room(starts, ends, config, x1, y1, x2, y2)
     local font_size = config.font_size or 70
     local align = config.room_align or "left"
-    local animate = config.room_animate or true
+    local animate = config.room_animate
+    if animate == nil then
+        animate = true
+    end
     local default_color = {helper.parse_rgb(config.color or "#ffffff")}
     local r,g,b = helper.parse_rgb(config.color or "#ffffff")
 
@@ -569,7 +575,10 @@ end
 local function view_info(starts, ends, config, x1, y1, x2, y2)
     local font_size = config.font_size or 70
     local align = config.info_align or "left"
-    local animate = config.info_animate or true
+    local animate = config.info_animate
+    if animate == nil then
+        animate = true
+    end
     local default_color = {helper.parse_rgb(config.color or "#ffffff")}
     local r,g,b = helper.parse_rgb(config.color or "#ffffff")
     -- keep this as "info_text_source" to not break existing setups
