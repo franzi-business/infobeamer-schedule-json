@@ -678,6 +678,114 @@ local function view_info(starts, ends, config, x1, y1, x2, y2)
     end
 end
 
+local function view_interpretation_info(starts, ends, config, x1, y1, x2, y2)
+    local font_size = config.font_size or 70
+    local align = config.interpretation_align or "left"
+    local default_color = {helper.parse_rgb(config.color or "#ffffff")}
+
+    local a = anims.Area(x2 - x1, y2 - y1)
+
+    local S = starts
+    local E = ends
+
+    local function present(v)
+        return v ~= nil and v ~= json.null
+    end
+
+    local function break_raw(str, size)
+        local lines = {}
+        local cur = ""
+        for i = 1, #str do
+            local ch = string.sub(str, i, i)
+            if cur ~= "" and font_text:width(cur .. ch, size) > a.width then
+                lines[#lines+1] = cur
+                cur = ch
+            else
+                cur = cur .. ch
+            end
+        end
+        if cur ~= "" then
+            lines[#lines+1] = cur
+        end
+        return lines
+    end
+
+    local function wrap_break(str, size)
+        local lines = {}
+        for _, line in ipairs(wrap(str, font_text, size, a.width)) do
+            if font_text:width(line, size) <= a.width then
+                lines[#lines+1] = line
+            else
+                for _, part in ipairs(break_raw(line, size)) do
+                    lines[#lines+1] = part
+                end
+            end
+        end
+        return lines
+    end
+
+    local content = {}
+    local y = 0
+    local function add_line(str, size, alpha, raw)
+        local lines = raw and break_raw(str, size) or wrap_break(str, size)
+        for _, line in ipairs(lines) do
+            if y + size > a.height then
+                return
+            end
+            content[#content+1] = {text = line, y = y, size = size, alpha = alpha}
+            y = y + size
+        end
+    end
+
+    local current_talk = room_next_talks[1]
+    if #schedule == 0 then
+        add_line("Fetching talks...", font_size, 1)
+    elseif not current_talk then
+        add_line("Nope. That's it.", font_size, 1)
+    else
+        local info = current_talk.interpretation_info
+        if present(current_talk.title) then
+            local subtitle = current_talk.title
+            if present(current_talk.start_str) then
+                subtitle = subtitle .. " - " .. current_talk.start_str
+            end
+            add_line(subtitle, font_size, 0.8)
+        end
+
+        local has_languages = present(info) and present(info.languages) and #info.languages > 0
+        if not has_languages then
+            add_line("No live interpretation for this talk.", font_size, 0.8)
+        else
+            if present(info.spoken) then
+                add_line("Spoken: " .. info.spoken, font_size, 0.8)
+            end
+            add_line("Interpreted into:", font_size, 0.8)
+            for _, lang in ipairs(info.languages) do
+                add_line(lang.label, font_size, 1)
+            end
+            if present(info.service_url) then
+                add_line("Listen at:", font_size, 0.8)
+                add_line(info.service_url, font_size, 0.8, true)
+            end
+        end
+    end
+
+    for _, line in ipairs(content) do
+        local x = 0
+        local w = font_text:width(line.text, line.size)
+        if align == "right" then
+            x = a.width - w
+        elseif align == "center" then
+            x = (a.width - w) / 2
+        end
+        a.add(anims.moving_font(S, E, font_text, x, line.y, line.text, line.size, rgba(default_color, line.alpha)))
+    end
+
+    for now in api.frame_between(starts, ends) do
+        a.draw(now, x1, y1, x2, y2)
+    end
+end
+
 function M.task(starts, ends, config, x1, y1, x2, y2)
     check_next_talks()
     return ({
@@ -688,6 +796,7 @@ function M.task(starts, ends, config, x1, y1, x2, y2)
         day = view_day,
         clock = view_clock,
         info = view_info,
+        interpretation_info = view_interpretation_info,
     })[config.mode or 'all_talks'](starts, ends, config, x1, y1, x2, y2)
 end
 
