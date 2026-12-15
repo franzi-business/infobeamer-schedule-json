@@ -12,6 +12,7 @@ from json import JSONDecoder
 from collections import OrderedDict
 
 from hosted import config, node
+from languages import native_name
 
 config.restart_on_update()
 
@@ -36,6 +37,45 @@ class TalkSorter(object):
 
 def log(msg):
     sys.stderr.write("[pretalx] {}\n".format(msg))
+
+
+def build_interpretation_info(talk, room_links, conference_links):
+    service_link = None
+    for source in (room_links, conference_links):
+        for link in source or []:
+            if (
+                isinstance(link, dict)
+                and str(link.get("type") or "").lower() == "interpretation"
+                and link.get("url")
+            ):
+                service_link = link
+                break
+        if service_link:
+            break
+
+    spoken_tag = talk.get("language")
+    spoken_label = native_name(spoken_tag) if spoken_tag else None
+
+    languages = []
+    for tag in talk.get("interpretations") or []:
+        if not tag:
+            continue
+        languages.append({
+            "tag": tag,
+            "label": native_name(tag),
+        })
+
+    if not languages:
+        return None
+
+    info = {
+        "spoken": spoken_label,
+        "languages": languages,
+        "service_url": service_link.get("url") if service_link else None,
+    }
+    if service_link and service_link.get("title"):
+        info["service_title"] = service_link.get("title")
+    return info
 
 
 def idle(seconds, event_start, event_end, event_tz, event_days, last_error):
@@ -173,6 +213,8 @@ def main():
                         talk["room_uuid"] = room_uuid_mapping.get(talk["room"])
                         talk["do_not_record"] = talk.get("do_not_record", False)
                         talk["type"] = None
+                        language_tag = talk.get("language") or talk.get("locale")
+                        talk["language_name"] = native_name(language_tag) if language_tag else None
                         if not talk["abstract"]:
                             talk["abstract"] = ""
                         if talk["track"]:
@@ -211,8 +253,14 @@ def main():
                         "talks": [],
                     }
 
+                    conference_links = raw_schedule["conference"].get("links") or []
+                    room_links = {}
                     for room in raw_schedule["conference"]["rooms"]:
                         room_uuid_mapping[room["name"]] = room["guid"]
+                        links = room.get("links") or []
+                        room_links[room["name"]] = links
+                        if room.get("guid"):
+                            room_links[room["guid"]] = links
 
                     event_start = datetime.strptime(
                         raw_schedule["conference"]["start"][:10], "%Y-%m-%d"
@@ -268,8 +316,10 @@ def main():
                                 locale = talk.get("language", None)
                                 if locale:
                                     talk["locale"] = locale.split('-')[0]
+                                    talk["language_name"] = native_name(locale)
                                 else:
                                     talk["locale"] = None
+                                    talk["language_name"] = None
 
                                 track = None
                                 if talk["track"]:
@@ -285,6 +335,11 @@ def main():
 
                                 talk["room_uuid"] = room_uuid_mapping.get(talk["room"])
                                 talk["room_idx"] = room_idx
+                                talk["interpretation_info"] = build_interpretation_info(
+                                    talk,
+                                    room_links.get(talk.get("room"), []),
+                                    conference_links,
+                                )
 
                                 if not talk["abstract"]:
                                     talk["abstract"] = ""

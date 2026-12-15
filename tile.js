@@ -13,6 +13,7 @@ var config = {
             <option value="day">Day</option>
             <option value="clock">Clock</option>
             <option value="info">Info text</option>
+            <option value="interpretation_info">Interpretation info</option>
           </select>
         </div>
         <div class='col-xs-3'>
@@ -39,6 +40,15 @@ var config = {
               v-model="all_speakers"
               class='form-check-input'/>
             Show speaker names
+          </div>
+        </div>
+        <div class='row'>
+          <div class='col-xs-12'>
+            <input
+              type="checkbox"
+              v-model="all_interpretations"
+              class='form-check-input'/>
+            Show interpretation languages
           </div>
         </div>
         <div class='row'>
@@ -170,6 +180,19 @@ var config = {
           </div>
         </div>
       </template>
+      <template v-if='mode == "interpretation_info"'>
+        <h4>Interpretation info options</h4>
+        <div class='row'>
+          <div class='col-xs-12'>
+            Text Alignment<br/>
+            <select class='btn btn-default' v-model="interpretation_align">
+              <option value="left">Align left</option>
+              <option value="center">Align centered</option>
+              <option value="right">Align right</option>
+            </select>
+          </div>
+        </div>
+      </template>
     </div>
   `,
   computed: {
@@ -178,6 +201,7 @@ var config = {
     font_size: ChildTile.config_value('font_size', 70, parseInt),
 
     all_speakers: ChildTile.config_value('all_speakers', true),
+    all_interpretations: ChildTile.config_value('all_interpretations', true),
     proposal_type_filter: ChildTile.config_value('proposal_type_filter', ''),
 
     next_abstract: ChildTile.config_value('next_abstract', false),
@@ -196,6 +220,8 @@ var config = {
     info_align: ChildTile.config_value('info_align', 'left'),
     info_animate: ChildTile.config_value('info_animate', true),
     info_text_source: ChildTile.config_value('info_text_source', 'a'),
+
+    interpretation_align: ChildTile.config_value('interpretation_align', 'left'),
   }
 }
 

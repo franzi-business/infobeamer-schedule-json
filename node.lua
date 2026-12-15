@@ -108,6 +108,16 @@ local function check_next_talks()
     end
 end
 
+local function talk_language_name(talk)
+    if talk.language_name ~= nil and talk.language_name ~= json.null then
+        return talk.language_name
+    end
+    if talk.locale ~= nil and talk.locale ~= json.null then
+        return talk.locale
+    end
+    return nil
+end
+
 local function wrap(str, font, size, max_w)
     local lines = {}
     local space_w = font:width(" ", size)
@@ -209,8 +219,9 @@ function node.render()
         local talk = all_next_talks[idx]
 
         local title = talk.title
-        if show_language and talk.locale ~= json.null then
-            title = title .. " (" .. talk.locale .. ")"
+        local language_name = talk_language_name(talk)
+        if show_language and language_name then
+            title = title .. " (" .. language_name .. ")"
         end
 
         local title_lines = wrap(
